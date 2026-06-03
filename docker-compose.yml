@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: sgd_web
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+      - uploads_data:/var/www/html/uploads
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=sgd_db
+      - DB_USER=sgd_user
+      - DB_PASSWORD=sgd_password
+      - AUTH_API_URL=http://web/api/mock_auth.php
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16
+    container_name: sgd_db
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=sgd_db
+      - POSTGRES_USER=sgd_user
+      - POSTGRES_PASSWORD=sgd_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/postgreSetup.sql:/docker-entrypoint-initdb.d/postgreSetup.sql
+
+volumes:
+  pgdata:
+  uploads_data:
