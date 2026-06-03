@@ -43,7 +43,13 @@ $empresa_id = $_SESSION['empresaid'] ?? 0;
         <nav class="flex-grow-1">
             <ul class="nav-menu">
                 <li>
-                    <a href="index.php" class="nav-item-link <?php echo ($pagina_actual == 'index.php' || $pagina_actual == 'visor.php' || $pagina_actual == 'sugerencia.php') ? 'active' : ''; ?>">
+                    <a href="index.php" class="nav-item-link <?php echo ($pagina_actual == 'index.php') ? 'active' : ''; ?>">
+                        <i class="bi bi-house-door"></i>
+                        <span>Inicio</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="documentos.php" class="nav-item-link <?php echo ($pagina_actual == 'documentos.php' || $pagina_actual == 'visor.php' || $pagina_actual == 'sugerencia.php') ? 'active' : ''; ?>">
                         <i class="bi bi-folder2-open"></i>
                         <span>Documentos</span>
                     </a>
@@ -87,6 +93,9 @@ $empresa_id = $_SESSION['empresaid'] ?? 0;
                 <?php
                 switch ($pagina_actual) {
                     case 'index.php':
+                        echo "Inicio";
+                        break;
+                    case 'documentos.php':
                         echo "Panel de Control";
                         break;
                     case 'logs.php':

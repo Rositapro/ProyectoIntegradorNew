@@ -33,7 +33,7 @@ try {
             <h4 class='alert-heading'><i class='bi bi-shield-slash-fill me-2'></i>Acceso Denegado</h4>
             <p>El documento solicitado no existe o no tiene los permisos suficientes para visualizarlo dentro del entorno de su empresa (Multi-Tenant).</p>
             <hr>
-            <a href='index.php' class='btn btn-elegant-primary btn-sm'><i class='bi bi-arrow-left me-1'></i>Volver al Panel</a>
+            <a href='documentos.php' class='btn btn-elegant-primary btn-sm'><i class='bi bi-arrow-left me-1'></i>Volver al Panel</a>
         </div>";
         require_once __DIR__ . '/includes/footer.php';
         exit();
@@ -99,7 +99,7 @@ try {
                     <a href="sugerencia.php?id=<?php echo $doc['iddocumento']; ?>" class="btn btn-elegant-outline w-100 d-flex align-items-center justify-content-center gap-2">
                         <i class="bi bi-chat-left-text"></i> Enviar Sugerencia
                     </a>
-                    <a href="index.php" class="btn btn-sm btn-link text-center text-muted mt-2">
+                    <a href="documentos.php" class="btn btn-sm btn-link text-center text-muted mt-2">
                         <i class="bi bi-arrow-left me-1"></i> Volver a Documentos
                     </a>
                 </div>

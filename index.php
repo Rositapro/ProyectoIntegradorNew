@@ -1,11 +1,9 @@
 <?php
-// Dashboard Principal: Gestión Documental Multi-tenencia
+// Página de Inicio / Bienvenida - SGD MultiTenant
 
 require_once __DIR__ . '/includes/header.php';
 
-// El $pdo y las variables de sesión ($empresa_id, etc.) se heredan de header.php
-
-// 1. Obtener estadísticas de la empresa actual
+// Obtener estadísticas de la empresa actual
 try {
     // Total de documentos
     $stmt = $pdo->prepare("SELECT COUNT(*) AS total FROM documento WHERE empresaid = :empresa");
@@ -27,55 +25,53 @@ try {
     $stmt->execute(['empresa' => $empresa_id]);
     $stat_sugerencias = $stmt->fetch()['total'];
 
-    // Obtener normas ISO distintas de los documentos de la empresa actual para el filtro
-    $stmt = $pdo->prepare("SELECT DISTINCT idiso FROM documento WHERE empresaid = :empresa ORDER BY idiso ASC");
-    $stmt->execute(['empresa' => $empresa_id]);
-    $lista_isos = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
 } catch (PDOException $e) {
-    echo "<div class='alert alert-danger font-sans'>Error al cargar estadísticas: " . htmlspecialchars($e->getMessage()) . "</div>";
     $stat_total = $stat_vigentes = $stat_obsoletos = $stat_sugerencias = 0;
-    $lista_isos = [];
-}
-
-// 2. Procesar filtros
-$filtro_iso = isset($_GET['filtro_iso']) ? trim($_GET['filtro_iso']) : '';
-$filtro_estado = isset($_GET['filtro_estado']) ? trim($_GET['filtro_estado']) : '';
-
-// 3. Consultar documentos filtrados (Estricto por empresaid)
-try {
-    $sql = "SELECT * FROM documento WHERE empresaid = :empresa";
-    $params = ['empresa' => $empresa_id];
-
-    if (!empty($filtro_iso)) {
-        $sql .= " AND idiso = :iso";
-        $params['iso'] = $filtro_iso;
-    }
-
-    if (!empty($filtro_estado)) {
-        $sql .= " AND estado = :estado";
-        $params['estado'] = $filtro_estado;
-    }
-
-    // Ordenar por código y versión de forma descendente para ver la última versión primero
-    $sql .= " ORDER BY codigo ASC, version DESC";
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
-    $documentos = $stmt->fetchAll();
-
-} catch (PDOException $e) {
-    echo "<div class='alert alert-danger font-sans'>Error al cargar documentos: " . htmlspecialchars($e->getMessage()) . "</div>";
-    $documentos = [];
 }
 ?>
 
+<div class="row font-sans mb-4">
+    <!-- Card de Bienvenida Principal -->
+    <div class="col-12">
+        <div class="card-elegant p-4 p-md-5 text-white position-relative" style="background: linear-gradient(135deg, #4a2e1a 0%, #23170f 100%); border: none; border-radius: 16px;">
+            <!-- Decoración sutil de fondo -->
+            <div class="position-absolute end-0 top-50 translate-middle-y opacity-10 pe-5 d-none d-md-block" style="font-size: 8rem; pointer-events: none;">
+                <i class="bi bi-journal-bookmark-fill"></i>
+            </div>
+            
+            <div class="position-relative z-1" style="max-width: 700px;">
+                <span class="badge bg-warning text-dark px-3 py-2 mb-3 rounded-pill text-uppercase fw-semibold" style="letter-spacing: 0.05em; font-size: 0.75rem;">
+                    Portal Corporativo Activo
+                </span>
+                
+                <h1 class="display-5 text-white font-title mb-3" style="font-weight: 700;">
+                    ¡Te damos la bienvenida, <?php echo htmlspecialchars($nombre_usuario); ?>!
+                </h1>
+                
+                <p class="lead text-light-subtle font-sans mb-4" style="font-size: 1.1rem; line-height: 1.6; opacity: 0.9;">
+                    Estás en el Sistema de Gestión Documental (SGD). Desde aquí puedes administrar, visualizar y sugerir mejoras en los manuales de calidad y procedimientos operativos de tu organización.
+                </p>
+                
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="documentos.php" class="btn btn-elegant-accent px-4 py-2" id="btn-welcome-explore">
+                        <i class="bi bi-folder2-open me-2"></i> Explorar Documentos
+                    </a>
+                    <a href="logs.php" class="btn btn-outline-light px-4 py-2 font-sans" id="btn-welcome-logs">
+                        <i class="bi bi-shield-check me-2"></i> Ver Auditoría
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Grid de Métricas Rápidas -->
 <div class="row mb-4 font-sans">
-    <div class="col-12 col-md-6 col-lg-3">
-        <div class="card-elegant stat-card p-3">
+    <div class="col-12 col-md-6 col-lg-3 mb-3 mb-lg-0">
+        <div class="card-elegant stat-card p-3 h-100">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h6 class="text-muted mb-1 text-uppercase fw-semibold" style="font-size: 0.8rem;">Total Documentos</h6>
+                    <h6 class="text-muted mb-1 text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Total Documentos</h6>
                     <div class="stat-val"><?php echo $stat_total; ?></div>
                 </div>
                 <div class="fs-1 text-muted opacity-50"><i class="bi bi-file-earmark-text"></i></div>
@@ -83,11 +79,11 @@ try {
         </div>
     </div>
     
-    <div class="col-12 col-md-6 col-lg-3">
-        <div class="card-elegant stat-card p-3" style="border-left-color: var(--color-vigente-text) !important;">
+    <div class="col-12 col-md-6 col-lg-3 mb-3 mb-lg-0">
+        <div class="card-elegant stat-card p-3 h-100" style="border-left-color: var(--color-vigente-text) !important;">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h6 class="text-muted mb-1 text-uppercase fw-semibold" style="font-size: 0.8rem;">Vigentes</h6>
+                    <h6 class="text-muted mb-1 text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Vigentes</h6>
                     <div class="stat-val text-success"><?php echo $stat_vigentes; ?></div>
                 </div>
                 <div class="fs-1 text-success opacity-50"><i class="bi bi-check-circle-fill"></i></div>
@@ -95,11 +91,11 @@ try {
         </div>
     </div>
     
-    <div class="col-12 col-md-6 col-lg-3">
-        <div class="card-elegant stat-card p-3" style="border-left-color: var(--color-obsoleto-text) !important;">
+    <div class="col-12 col-md-6 col-lg-3 mb-3 mb-lg-0">
+        <div class="card-elegant stat-card p-3 h-100" style="border-left-color: var(--color-obsoleto-text) !important;">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h6 class="text-muted mb-1 text-uppercase fw-semibold" style="font-size: 0.8rem;">Obsoletos</h6>
+                    <h6 class="text-muted mb-1 text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Obsoletos</h6>
                     <div class="stat-val text-danger"><?php echo $stat_obsoletos; ?></div>
                 </div>
                 <div class="fs-1 text-danger opacity-50"><i class="bi bi-x-circle-fill"></i></div>
@@ -107,11 +103,11 @@ try {
         </div>
     </div>
 
-    <div class="col-12 col-md-6 col-lg-3">
-        <div class="card-elegant stat-card p-3" style="border-left-color: #805ad5 !important;">
+    <div class="col-12 col-md-6 col-lg-3 mb-3 mb-lg-0">
+        <div class="card-elegant stat-card p-3 h-100" style="border-left-color: #805ad5 !important;">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h6 class="text-muted mb-1 text-uppercase fw-semibold" style="font-size: 0.8rem;">Sugerencias</h6>
+                    <h6 class="text-muted mb-1 text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.05em;">Sugerencias</h6>
                     <div class="stat-val" style="color: #805ad5;"><?php echo $stat_sugerencias; ?></div>
                 </div>
                 <div class="fs-1 text-primary opacity-50" style="color: #805ad5 !important;"><i class="bi bi-chat-right-quote-fill"></i></div>
@@ -120,130 +116,119 @@ try {
     </div>
 </div>
 
-<!-- Panel de Filtros -->
-<div class="card-elegant mb-4 font-sans">
-    <div class="card-elegant-header">
-        <h5 class="m-0" style="font-size: 1.1rem; font-weight: 600;"><i class="bi bi-funnel-fill me-2 text-warning"></i>Filtros de Búsqueda</h5>
+<div class="row">
+    <!-- Columna Izquierda: Accesos y Guía de Operación -->
+    <div class="col-12 col-lg-6 mb-4">
+        <div class="card-elegant h-100">
+            <div class="card-elegant-header">
+                <h5 class="m-0 font-title"><i class="bi bi-compass-fill me-2 text-accent"></i>Accesos del Sistema</h5>
+            </div>
+            <div class="card-elegant-body font-sans">
+                <div class="d-flex flex-column gap-3">
+                    <div class="p-3 rounded border border-light-subtle d-flex gap-3 align-items-start" style="background-color: #faf9f6;">
+                        <div class="bg-primary text-white rounded p-2" style="background-color: var(--color-primary) !important;">
+                            <i class="bi bi-folder2-open fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold text-dark">Explorador de Documentos</h6>
+                            <p class="text-muted mb-2" style="font-size: 0.85rem;">
+                                Consulta y descarga la documentación oficial (Vigente u Obsoleta) filtrando por Normativa ISO aplicable.
+                            </p>
+                            <a href="documentos.php" class="btn btn-sm btn-link p-0 text-decoration-none fw-bold" style="color: var(--color-primary);">
+                                Ir a Documentos <i class="bi bi-chevron-right" style="font-size: 0.7rem;"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="p-3 rounded border border-light-subtle d-flex gap-3 align-items-start" style="background-color: #faf9f6;">
+                        <div class="bg-dark text-white rounded p-2" style="background-color: var(--color-dark) !important;">
+                            <i class="bi bi-shield-check fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold text-dark">Auditoría en Tiempo Real</h6>
+                            <p class="text-muted mb-2" style="font-size: 0.85rem;">
+                                Consulta el registro seguro (logs) de quién visualizó, descargó o sugirió cambios sobre la documentación.
+                            </p>
+                            <a href="logs.php" class="btn btn-sm btn-link p-0 text-decoration-none fw-bold" style="color: var(--color-primary);">
+                                Ir a Auditoría <i class="bi bi-chevron-right" style="font-size: 0.7rem;"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded border border-light-subtle d-flex gap-3 align-items-start" style="background-color: #faf9f6;">
+                        <div class="bg-warning text-dark rounded p-2" style="background-color: var(--color-accent) !important; color: white !important;">
+                            <i class="bi bi-person-fill-gear fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold text-dark">Tu Cuenta y Rol: <?php echo htmlspecialchars($rol_usuario); ?></h6>
+                            <p class="text-muted mb-0" style="font-size: 0.85rem;">
+                                Tus permisos están condicionados al tenant corporativo con <strong>ID <?php echo htmlspecialchars($empresa_id); ?></strong>. Toda acción será auditada por seguridad.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-    <div class="card-elegant-body">
-        <form method="GET" action="index.php" class="row g-3">
-            <div class="col-12 col-md-4">
-                <label for="filtro_iso" class="form-label form-label-elegant">Norma ISO</label>
-                <select name="filtro_iso" id="filtro_iso" class="form-select form-control-elegant">
-                    <option value="">-- Todas las Normas --</option>
-                    <?php foreach ($lista_isos as $iso): ?>
-                        <option value="<?php echo htmlspecialchars($iso); ?>" <?php echo ($filtro_iso === $iso) ? 'selected' : ''; ?>>
-                            <?php echo htmlspecialchars($iso); ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+
+    <!-- Columna Derecha: Estándares ISO Admitidos -->
+    <div class="col-12 col-lg-6 mb-4">
+        <div class="card-elegant h-100">
+            <div class="card-elegant-header">
+                <h5 class="m-0 font-title"><i class="bi bi-bookmark-star-fill me-2 text-warning"></i>Normativas ISO Soportadas</h5>
             </div>
-            
-            <div class="col-12 col-md-4">
-                <label for="filtro_estado" class="form-label form-label-elegant">Estado</label>
-                <select name="filtro_estado" id="filtro_estado" class="form-select form-control-elegant">
-                    <option value="">-- Todos los Estados --</option>
-                    <option value="vigente" <?php echo ($filtro_estado === 'vigente') ? 'selected' : ''; ?>>Vigente</option>
-                    <option value="obsoleto" <?php echo ($filtro_estado === 'obsoleto') ? 'selected' : ''; ?>>Obsoleto</option>
-                </select>
+            <div class="card-elegant-body font-sans">
+                <p class="text-muted" style="font-size: 0.9rem;">
+                    Los documentos disponibles en este portal académico-empresarial se clasifican de acuerdo con los siguientes estándares de calidad internacional:
+                </p>
+                
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item bg-transparent px-0 py-3 border-light d-flex gap-3">
+                        <span class="badge badge-iso text-uppercase d-flex align-items-center justify-content-center" style="width: 85px; height: 35px; font-size: 0.75rem;">ISO 9001</span>
+                        <div>
+                            <h6 class="mb-0 fw-bold text-dark">Sistemas de Gestión de Calidad (SGC)</h6>
+                            <small class="text-muted">Asegura la satisfacción del cliente y el control de calidad interno.</small>
+                        </div>
+                    </div>
+                    
+                    <div class="list-group-item bg-transparent px-0 py-3 border-light d-flex gap-3">
+                        <span class="badge badge-iso text-uppercase d-flex align-items-center justify-content-center" style="width: 85px; height: 35px; font-size: 0.75rem;">ISO 14001</span>
+                        <div>
+                            <h6 class="mb-0 fw-bold text-dark">Sistemas de Gestión Ambiental (SGA)</h6>
+                            <small class="text-muted">Minimiza el impacto ecológico de los procesos de la organización.</small>
+                        </div>
+                    </div>
+                    
+                    <div class="list-group-item bg-transparent px-0 py-3 border-light d-flex gap-3">
+                        <span class="badge badge-iso text-uppercase d-flex align-items-center justify-content-center" style="width: 85px; height: 35px; font-size: 0.75rem;">ISO 27001</span>
+                        <div>
+                            <h6 class="mb-0 fw-bold text-dark">Seguridad de la Información (SGSI)</h6>
+                            <small class="text-muted">Protege la confidencialidad, integridad y disponibilidad de los datos.</small>
+                        </div>
+                    </div>
+
+                    <div class="list-group-item bg-transparent px-0 py-3 border-light d-flex gap-3 border-bottom-0">
+                        <span class="badge badge-iso text-uppercase d-flex align-items-center justify-content-center" style="width: 85px; height: 35px; font-size: 0.75rem;">ISO 45001</span>
+                        <div>
+                            <h6 class="mb-0 fw-bold text-dark">Seguridad y Salud en el Trabajo</h6>
+                            <small class="text-muted">Previene lesiones y enfermedades ocupacionales en el entorno laboral.</small>
+                        </div>
+                    </div>
+                </div>
             </div>
-            
-            <div class="col-12 col-md-4 d-flex align-items-end gap-2">
-                <button type="submit" class="btn btn-elegant-primary flex-grow-1">
-                    <i class="bi bi-search me-1"></i> Filtrar
-                </button>
-                <a href="index.php" class="btn btn-elegant-outline">
-                    <i class="bi bi-arrow-counterclockwise"></i>
-                </a>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
-<!-- Listado de Documentos -->
-<div class="card-elegant">
-    <div class="card-elegant-header d-flex justify-content-between align-items-center">
-        <h5 class="m-0"><i class="bi bi-file-earmark-pdf-fill me-2 text-primary"></i>Documentos Registrados</h5>
-        <span class="badge badge-iso">Total Filtrados: <?php echo count($documentos); ?></span>
-    </div>
-    
-    <div class="table-responsive">
-        <table class="table-elegant">
-            <thead>
-                <tr>
-                    <th style="width: 80px;">ID</th>
-                    <th>Título del Documento</th>
-                    <th style="width: 120px;">Código</th>
-                    <th style="width: 100px;">Versión</th>
-                    <th style="width: 140px;">Norma ISO</th>
-                    <th style="width: 120px;">Estado</th>
-                    <th style="width: 150px;" class="text-center">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (count($documentos) > 0): ?>
-                    <?php foreach ($documentos as $doc): ?>
-                        <tr>
-                            <td class="font-sans text-muted">#<?php echo $doc['iddocumento']; ?></td>
-                            <td>
-                                <strong><?php echo htmlspecialchars($doc['titulodocumento']); ?></strong>
-                            </td>
-                            <td class="font-sans"><code><?php echo htmlspecialchars($doc['codigo']); ?></code></td>
-                            <td class="font-sans text-center"><?php echo htmlspecialchars($doc['version']); ?></td>
-                            <td>
-                                <span class="badge badge-status badge-iso"><?php echo htmlspecialchars($doc['idiso']); ?></span>
-                            </td>
-                            <td>
-                                <?php if ($doc['estado'] === 'vigente'): ?>
-                                    <span class="badge badge-status badge-vigente">
-                                        <i class="bi bi-patch-check-fill me-1"></i> Vigente
-                                    </span>
-                                <?php else: ?>
-                                    <span class="badge badge-status badge-obsoleto">
-                                        <i class="bi bi-slash-circle me-1"></i> Obsoleto
-                                    </span>
-                                <?php endif; ?>
-                            </td>
-                            <td>
-                                <div class="d-flex justify-content-center gap-2">
-                                    <!-- Ojito para Visualizar -->
-                                    <a href="visor.php?id=<?php echo $doc['iddocumento']; ?>" 
-                                       class="btn-action-table" 
-                                       title="Visualizar documento"
-                                       id="btn-ver-<?php echo $doc['iddocumento']; ?>">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-                                    
-                                    <!-- Descargar -->
-                                    <a href="descargar.php?id=<?php echo $doc['iddocumento']; ?>" 
-                                       class="btn-action-table download-btn" 
-                                       title="Descargar archivo"
-                                       id="btn-descarga-<?php echo $doc['iddocumento']; ?>">
-                                        <i class="bi bi-download"></i>
-                                    </a>
-                                    
-                                    <!-- Sugerencia -->
-                                    <a href="sugerencia.php?id=<?php echo $doc['iddocumento']; ?>" 
-                                       class="btn-action-table" 
-                                       title="Emitir sugerencia"
-                                       id="btn-sugerencia-<?php echo $doc['iddocumento']; ?>"
-                                       style="border-color: #805ad5; color: #805ad5;">
-                                        <i class="bi bi-chat-left-text"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <tr>
-                        <td colspan="7" class="text-center py-5 font-sans text-muted">
-                            <i class="bi bi-folder-x fs-1 d-block mb-3"></i>
-                            No se encontraron documentos registrados para esta empresa o con los filtros seleccionados.
-                        </td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
+<!-- Pie / Recomendaciones de Calidad -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card-elegant p-3 text-center border-dashed font-sans" style="background-color: #fbfaf8; border: 1.5px dashed var(--border-color); border-radius: 10px;">
+            <p class="mb-0 text-muted" style="font-size: 0.85rem;">
+                <i class="bi bi-info-circle-fill me-2 text-accent"></i>
+                <strong>Consejo de Calidad:</strong> Cuando emitas una sugerencia sobre un documento, especifica claramente la sección y el cambio propuesto para facilitar la revisión del auditor.
+            </p>
+        </div>
     </div>
 </div>
 

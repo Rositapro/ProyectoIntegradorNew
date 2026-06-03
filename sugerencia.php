@@ -33,7 +33,7 @@ try {
             <h4 class='alert-heading'><i class='bi bi-shield-slash-fill me-2'></i>Acceso Denegado</h4>
             <p>El documento para el cual desea emitir una sugerencia no existe o no pertenece a su empresa.</p>
             <hr>
-            <a href='index.php' class='btn btn-elegant-primary btn-sm'><i class='bi bi-arrow-left me-1'></i>Volver al Panel</a>
+            <a href='documentos.php' class='btn btn-elegant-primary btn-sm'><i class='bi bi-arrow-left me-1'></i>Volver al Panel</a>
         </div>";
         require_once __DIR__ . '/includes/footer.php';
         exit();
@@ -118,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div><?php echo $mensaje_exito; ?></div>
                     </div>
                     <div class="text-center">
-                        <a href="index.php" class="btn btn-elegant-primary"><i class="bi bi-house-door-fill me-1"></i>Volver al Inicio</a>
+                        <a href="documentos.php" class="btn btn-elegant-primary"><i class="bi bi-folder2-open me-1"></i>Volver a Documentos</a>
                     </div>
                 <?php else: ?>
                     <?php if (!empty($mensaje_error)): ?>
@@ -138,7 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
 
                         <div class="d-flex justify-content-end gap-2">
-                            <a href="index.php" class="btn btn-elegant-outline">
+                             <a href="documentos.php" class="btn btn-elegant-outline">
                                 Cancelar
                             </a>
                             <button type="submit" class="btn btn-elegant-primary d-flex align-items-center gap-2">
